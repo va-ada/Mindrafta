@@ -1,0 +1,146 @@
+.smart-agenda {
+    background: var(--card-background-color);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 0;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-sm);
+    height: 100%;
+}
+
+.agenda-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.agenda-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--heading-color);
+}
+
+.streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: linear-gradient(135deg, #ff6b6b, #ffa500);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 600;
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.streak-badge .fire {
+    font-size: 1.1rem;
+}
+
+.streak-badge .streak-count {
+    font-size: 0.9rem;
+}
+
+.focus-message {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--primary-color);
+    opacity: 0.9;
+}
+
+.suggestions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-color);
+    transition: all 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    border-left-width: 3px;
+}
+
+[data-theme='dark'] .suggestion-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+.suggestion-item:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-sm);
+    background: var(--card-background-color);
+}
+
+.suggestion-item.priority-high {
+    border-left-color: #ff6b6b;
+}
+
+.suggestion-item.priority-medium {
+    border-left-color: #ffa500;
+}
+
+.suggestion-item.priority-low {
+    border-left-color: #00b894;
+}
+
+.suggestion-icon {
+    font-size: 1.25rem;
+    opacity: 0.9;
+}
+
+.suggestion-action {
+    flex: 1;
+    font-weight: 500;
+}
+
+.suggestion-arrow {
+    color: var(--primary-color);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.suggestion-item:hover .suggestion-arrow {
+    opacity: 1;
+}
+
+/* Daily Byte */
+.daily-byte {
+    background: linear-gradient(135deg, rgba(253, 203, 110, 0.1), rgba(253, 203, 110, 0.02));
+    border: 1px solid rgba(253, 203, 110, 0.2);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.daily-byte h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    color: #eebb00;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+[data-theme='dark'] .daily-byte h3 {
+    color: #f5c518;
+}
+
+.daily-byte p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-color);
+    opacity: 0.9;
+}

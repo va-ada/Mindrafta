@@ -1,0 +1,156 @@
+.streak-widget {
+    background: var(--card-background-color);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    border: 1px solid var(--glass-border);
+    margin-bottom: 0;
+    box-shadow: var(--shadow-sm);
+    height: 100%;
+}
+
+.streak-header h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    color: var(--heading-color);
+}
+
+.streak-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.streak-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+[data-theme="dark"] .streak-stat {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.streak-stat:hover {
+    transform: translateY(-2px);
+}
+
+.streak-stat .stat-icon {
+    font-size: 1.5rem;
+}
+
+.streak-stat .stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--heading-color);
+}
+
+.streak-stat .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-color);
+    text-align: center;
+    opacity: 0.8;
+}
+
+.streak-stat.streak-fire {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(255, 159, 64, 0.15));
+    border: 1px solid rgba(255, 107, 107, 0.2);
+}
+
+.streak-stat.level {
+    background: linear-gradient(135deg, rgba(253, 203, 110, 0.15), rgba(255, 215, 0, 0.15));
+    border: 1px solid rgba(253, 203, 110, 0.3);
+}
+
+.streak-stat.xp {
+    background: linear-gradient(135deg, rgba(116, 185, 255, 0.15), rgba(9, 132, 227, 0.15));
+    border: 1px solid rgba(116, 185, 255, 0.3);
+}
+
+/* XP Progress Bar */
+.xp-progress-container {
+    margin-bottom: 1rem;
+}
+
+.xp-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-color);
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+
+.xp-progress-bar {
+    height: 8px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+[data-theme='dark'] .xp-progress-bar {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.xp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b, #ffa500, #00b894);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(255, 165, 0, 0.3);
+}
+
+/* Badges */
+.badges-preview {
+    margin-bottom: 0.75rem;
+}
+
+.badges-preview h4 {
+    font-size: 0.85rem;
+    color: var(--text-color);
+    margin: 0 0 0.5rem 0;
+    opacity: 0.9;
+}
+
+.badges-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.badge-item {
+    background: rgba(255, 255, 255, 0.5);
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+[data-theme='dark'] .badge-item {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.badge-item:hover {
+    transform: scale(1.05);
+    background: var(--card-background-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Longest Streak */
+.longest-streak {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-color);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    opacity: 0.7;
+}

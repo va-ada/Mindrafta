@@ -1,0 +1,17 @@
+.record-container {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 2rem;
+}
+
+.record-container h1 {
+  margin-bottom: 1rem;
+  color: var(--heading-color);
+}
+
+.record-container p {
+  margin-bottom: 2rem;
+  color: var(--text-color);
+  line-height: 1.6;
+}

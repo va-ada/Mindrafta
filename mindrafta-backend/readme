@@ -1,0 +1,41 @@
+mindrafta-backend/
+├── .env                          # Environment variables
+├── .gitignore                    # Git ignore file
+├── package.json                  # Dependencies and scripts
+├── server.js                     # Main server file
+├── db.json                       # JSON database
+├── README.md                     # Backend documentation
+├── 
+├── middleware/
+│   ├── authMiddleware.js         # JWT authentication middleware
+│   ├── validationMiddleware.js   # Input validation middleware
+│   └── uploadMiddleware.js       # File upload middleware
+├── 
+├── routes/
+│   ├── auth.js                   # Authentication routes
+│   ├── users.js                  # User management routes
+│   ├── content.js                # File upload and content management
+│   ├── ai.js                     # AI processing routes
+│   ├── social.js                 # Social features (friends, classrooms)
+│   ├── study.js                  # Study tools (flashcards, quizzes, concept maps)
+│   └── analytics.js              # User analytics and insights
+├── 
+├── services/
+│   ├── aiService.js              # AI processing service (Gemini + OpenAI)
+│   ├── fileService.js            # File processing and text extraction
+│   ├── notificationService.js    # Notification handling
+│   └── emailService.js           # Email notifications
+├── 
+├── utils/
+│   ├── helpers.js                # Utility functions
+│   ├── validators.js             # Input validators
+│   ├── constants.js              # Application constants
+│   └── textExtractor.js          # Text extraction utilities
+├── 
+├── uploads/                      # Uploaded files storage
+├── backups/                      # Database backups
+├── logs/                         # Application logs
+└── tests/                        # Backend tests
+    ├── auth.test.js
+    ├── content.test.js
+    └── ai.test.js

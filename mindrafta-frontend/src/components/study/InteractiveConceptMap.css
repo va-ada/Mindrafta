@@ -1,0 +1,250 @@
+.concept-map-container {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.concept-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.concept-map-header h2 {
+    color: #fff;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.map-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.map-controls span {
+    color: #aaa;
+    font-size: 0.85rem;
+    min-width: 40px;
+    text-align: center;
+}
+
+.zoom-btn,
+.reset-btn,
+.close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.zoom-btn:hover,
+.reset-btn:hover,
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+.reset-btn {
+    width: auto;
+    padding: 0 0.75rem;
+    font-size: 0.8rem;
+}
+
+.close-btn {
+    background: rgba(255, 107, 107, 0.2);
+    border-color: rgba(255, 107, 107, 0.4);
+}
+
+.close-btn:hover {
+    background: rgba(255, 107, 107, 0.4);
+}
+
+/* Legend */
+.map-legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ccc;
+    font-size: 0.75rem;
+    text-transform: capitalize;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* SVG Container */
+.svg-wrapper {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.svg-wrapper svg {
+    display: block;
+}
+
+/* Node Styling */
+.concept-node {
+    transition: transform 0.2s ease;
+}
+
+.concept-node:hover {
+    filter: brightness(1.2);
+}
+
+.node-circle {
+    transition: all 0.2s ease;
+}
+
+.node-circle.hovered {
+    filter: drop-shadow(0 0 10px currentColor);
+}
+
+.node-label {
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.connection-line {
+    transition: opacity 0.2s ease;
+}
+
+/* Tooltip */
+.node-tooltip {
+    position: absolute;
+    background: rgba(26, 26, 46, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    max-width: 250px;
+    pointer-events: none;
+    z-index: 100;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tooltip-type {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+}
+
+.tooltip-label {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.tooltip-desc {
+    color: #aaa;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+/* Detail Panel */
+.node-detail-panel {
+    margin-top: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 1rem;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid;
+}
+
+.detail-type {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-title {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.detail-desc {
+    color: #ccc;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .concept-map-container {
+        padding: 1rem;
+    }
+
+    .concept-map-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .map-legend {
+        gap: 0.5rem;
+    }
+
+    .legend-item {
+        font-size: 0.65rem;
+    }
+}

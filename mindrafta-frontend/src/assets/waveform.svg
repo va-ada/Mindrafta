@@ -1,0 +1,11 @@
+<svg width="200" height="50" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#B2EBF2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F8C8DC;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <path d="M 0 25 C 10 10, 20 40, 30 25 S 50 10, 60 25 S 80 40, 90 25 S 110 10, 120 25 S 140 40, 150 25 S 170 10, 180 25 S 200 40, 200 25" stroke="url(#grad)" stroke-width="2" fill="none">
+    <animate attributeName="d" values="M 0 25 C 10 10, 20 40, 30 25 S 50 10, 60 25 S 80 40, 90 25 S 110 10, 120 25 S 140 40, 150 25 S 170 10, 180 25 S 200 40, 200 25; M 0 25 C 10 40, 20 10, 30 25 S 50 40, 60 25 S 80 10, 90 25 S 110 40, 120 25 S 140 10, 150 25 S 170 40, 180 25 S 200 10, 200 25; M 0 25 C 10 10, 20 40, 30 25 S 50 10, 60 25 S 80 40, 90 25 S 110 10, 120 25 S 140 40, 150 25 S 170 10, 180 25 S 200 40, 200 25" dur="1s" repeatCount="indefinite" />
+  </path>
+</svg>

@@ -1,0 +1,40 @@
+.card {
+  background: #ffffff !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.card.clickable {
+  cursor: pointer;
+}
+
+.card.clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: #1a1a1a !important;
+  background: #fafafa !important;
+}
+
+.card-title {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #1a1a1a !important;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.card-content {
+  padding: 1.5rem;
+  color: #333333 !important;
+  line-height: 1.6;
+}

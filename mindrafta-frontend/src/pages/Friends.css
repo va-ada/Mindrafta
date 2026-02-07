@@ -1,0 +1,259 @@
+.friends-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.friends-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.friends-header h1 {
+  font-size: 2.5rem;
+  color: var(--text-primary, #1a1a2e);
+  margin-bottom: 0.5rem;
+}
+
+.friends-subtitle {
+  color: var(--text-secondary, #666);
+  font-size: 1.1rem;
+}
+
+/* Pending Requests Section */
+.pending-requests-section {
+  background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #ffc107;
+}
+
+.pending-requests-section h2 {
+  color: #856404;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.request-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.request-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e84a5f, #ff6b7a);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.request-info {
+  flex: 1;
+}
+
+.request-info h3 {
+  margin: 0 0 0.25rem 0;
+  color: var(--text-primary, #1a1a2e);
+  font-size: 1.1rem;
+}
+
+.request-info p {
+  margin: 0;
+  color: var(--text-secondary, #666);
+  font-size: 0.9rem;
+}
+
+.request-course {
+  display: inline-block;
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.request-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.accept-btn {
+  background: linear-gradient(135deg, #4caf50, #66bb6a) !important;
+}
+
+.accept-btn:hover {
+  background: linear-gradient(135deg, #43a047, #5cb85c) !important;
+}
+
+.decline-btn {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+
+/* Add Friend Card */
+.add-friend-card {
+  margin-bottom: 2rem;
+}
+
+.add-friend-form .form-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.friend-email-input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.friend-email-input:focus {
+  outline: none;
+  border-color: #e84a5f;
+  box-shadow: 0 0 0 3px rgba(232, 74, 95, 0.1);
+}
+
+/* Friends List */
+.friends-list-section h2 {
+  color: var(--text-primary, #1a1a2e);
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+.empty-friends {
+  text-align: center;
+  padding: 3rem;
+  background: #f8f9fa;
+  border-radius: 16px;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-friends h3 {
+  color: var(--text-primary, #1a1a2e);
+  margin-bottom: 0.5rem;
+}
+
+.empty-friends p {
+  color: var(--text-secondary, #666);
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.friend-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  border: 1px solid #eee;
+  cursor: pointer;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.friend-card:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.friend-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.friend-details {
+  flex: 1;
+}
+
+.friend-details h3 {
+  margin: 0 0 0.25rem 0;
+  color: var(--text-primary, #1a1a2e);
+  font-size: 1.15rem;
+}
+
+.friend-email {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-secondary, #888);
+  font-size: 0.9rem;
+}
+
+.friend-course {
+  display: inline-block;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  color: #388e3c;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.friend-since {
+  display: block;
+  color: #aaa;
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .friends-container {
+    padding: 1rem;
+  }
+
+  .request-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .request-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .add-friend-form .form-row {
+    flex-direction: column;
+  }
+
+  .friend-email-input {
+    width: 100%;
+  }
+}
