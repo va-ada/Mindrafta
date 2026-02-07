@@ -1,0 +1,42 @@
+services:
+  # Backend Service
+  - type: web
+    name: mindrafta-backend
+    runtime: node
+    repo: https://github.com/botongisang/mindrafta-study-copilot
+    buildCommand: cd mindrafta-backend && npm install
+    startCommand: cd mindrafta-backend && npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_CACHE_ENABLED
+        value: "false"
+      - key: PORT
+        value: "10000"
+
+  # Frontend Service
+  - type: static
+    name: mindrafta-frontend
+    runtime: static
+    repo: https://github.com/botongisang/mindrafta-study-copilot
+    buildCommand: cd mindrafta-frontend && npm install && npm run build
+    publishDir: mindrafta-frontend/build
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          type: web
+          name: mindrafta-backend
+          property: url
+          envVarKey: api
+        value: "${mindrafta-backend.url}/api"  # Fallback/Constructed value logic varies, Blueprint supports interpolation but simpler is safe
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+# NOTE: For REACT_APP_API_URL, Blueprints usually execute build *after* env injection.
+# We map the backend service URL to the frontend environment.
