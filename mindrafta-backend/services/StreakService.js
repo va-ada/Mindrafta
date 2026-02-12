@@ -1,4 +1,5 @@
 const Gamification = require('../models/Gamification');
+const User = require('../models/User');
 
 /**
  * StreakService - Gamification and streak tracking
@@ -13,24 +14,6 @@ class StreakService {
      * @param {number} xpAmount - XP to award (default based on activity type)
      */
     async recordActivity(userId, activityType, xpAmount = null) {
-        const today = new Date().toISOString().split('T')[0];
-
-        // Get or create user gamification data
-        let gamification = await Gamification.findOne({ userId });
-
-        if (!gamification) {
-            gamification = new Gamification({
-                userId,
-                currentStreak: 0,
-                longestStreak: 0,
-                totalXP: 0,
-                lastActivityDate: null,
-                activities: [],
-                badges: []
-            });
-            await gamification.save();
-        }
-
         // Calculate XP based on activity type
         const xpMap = {
             'view_note': 5,
@@ -40,50 +23,101 @@ class StreakService {
             'smart_study': 25,
             'daily_byte_read': 10
         };
-        const xp = xpAmount || xpMap[activityType] || 5;
 
-        // Update streak
-        const lastDate = gamification.lastActivityDate;
-        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-
-        let newStreak = gamification.currentStreak;
-        if (lastDate === yesterday) {
-            // Continuing streak
-            newStreak += 1;
-        } else if (lastDate === today) {
-            // Already recorded today, no change
-        } else {
-            // Streak broken or first activity
-            newStreak = 1;
+        // Validate activity type and log warning if invalid
+        if (!xpAmount && !xpMap[activityType]) {
+            console.warn(`Invalid activity type: ${activityType}. Defaulting to 5 XP.`);
         }
 
-        // Record the activity
+        const xp = xpAmount || xpMap[activityType] || 5;
+
+        // Fetch user timezone (default to UTC if not available)
+        const user = await User.findOne({ id: userId }).select('timezone').lean();
+        const userTimezone = user?.timezone || process.env.DEFAULT_TIMEZONE || 'UTC';
+
+        // Get today's date in user's timezone
+        const today = new Date().toLocaleDateString('en-CA', {
+            timeZone: userTimezone
+        }); // Returns YYYY-MM-DD format
+
+        const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', {
+            timeZone: userTimezone
+        });
+
+        // Create activity record
         const activity = {
             type: activityType,
             xp,
             timestamp: new Date()
         };
 
-        // Update gamification data
-        gamification.currentStreak = newStreak;
-        gamification.longestStreak = Math.max(newStreak, gamification.longestStreak);
-        gamification.totalXP += xp;
-        gamification.lastActivityDate = today;
+        // Use atomic findOneAndUpdate with aggregation pipeline
+        // This ensures all operations happen atomically
+        const gamification = await Gamification.findOneAndUpdate(
+            { userId },
+            [
+                {
+                    $set: {
+                        // Calculate new streak based on lastActivityDate
+                        currentStreak: {
+                            $cond: {
+                                if: { $eq: ['$lastActivityDate', yesterday] },
+                                then: { $add: [{ $ifNull: ['$currentStreak', 0] }, 1] },
+                                else: {
+                                    $cond: {
+                                        if: { $eq: ['$lastActivityDate', today] },
+                                        then: { $ifNull: ['$currentStreak', 0] }, // No change
+                                        else: 1 // Reset streak
+                                    }
+                                }
+                            }
+                        },
+                        // Update longest streak
+                        longestStreak: {
+                            $max: [
+                                { $ifNull: ['$longestStreak', 0] },
+                                {
+                                    $cond: {
+                                        if: { $eq: ['$lastActivityDate', yesterday] },
+                                        then: { $add: [{ $ifNull: ['$currentStreak', 0] }, 1] },
+                                        else: {
+                                            $cond: {
+                                                if: { $eq: ['$lastActivityDate', today] },
+                                                then: { $ifNull: ['$currentStreak', 0] },
+                                                else: 1
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        // Add XP
+                        totalXP: { $add: [{ $ifNull: ['$totalXP', 0] }, xp] },
+                        // Update last activity date
+                        lastActivityDate: today,
+                        // Add activity to array (limit handled separately)
+                        activities: {
+                            $slice: [
+                                { $concatArrays: [[activity], { $ifNull: ['$activities', []] }] },
+                                100
+                            ]
+                        }
+                    }
+                }
+            ],
+            {
+                new: true, // Return updated document
+                upsert: true, // Create if doesn't exist
+                setDefaultsOnInsert: true
+            }
+        );
 
-        // Add to activities array (limit to last 100)
-        gamification.activities.unshift(activity);
-        if (gamification.activities.length > 100) {
-            gamification.activities = gamification.activities.slice(0, 100);
-        }
-
-        await gamification.save();
-
-        // Check for new badges
-        constnewBadges = await this._checkBadges(userId);
+        // Check for new badges (non-critical, can be async)
+        const newBadges = await this._checkBadges(userId);
 
         return {
             xpAwarded: xp,
-            currentStreak: newStreak,
+            currentStreak: gamification.currentStreak,
             totalXP: gamification.totalXP,
             newBadges: newBadges || []
         };

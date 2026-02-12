@@ -5,19 +5,26 @@ let isConnected = false;
 
 /**
  * Creates and returns the Redis client connection.
- * Gracefully falls back to no-cache mode if Redis unavailable.
+ * Throws error if connection fails (caller handles graceful degradation).
  */
-const connectRedis = () => {
-    if (redis) return redis;
+const connectRedis = async () => {
+    if (redis && isConnected) return redis;
 
     const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+    const enabled = process.env.REDIS_CACHE_ENABLED !== 'false';
+
+    if (!enabled) {
+        console.log('🔴 Redis caching disabled by configuration');
+        return null;
+    }
 
     try {
         redis = new Redis(redisUrl, {
             maxRetriesPerRequest: 3,
             retryDelayOnFailover: 100,
             enableReadyCheck: true,
-            lazyConnect: true,
+            lazyConnect: false, // Connect immediately
+            connectTimeout: 5000, // 5 second timeout
         });
 
         redis.on('connect', () => {
@@ -35,17 +42,23 @@ const connectRedis = () => {
             console.log('🔴 Redis connection closed');
         });
 
-        // Connect (non-blocking)
-        redis.connect().catch(() => {
-            console.warn('⚠️ Redis not available - caching disabled');
-        });
+        // Wait for connection with timeout
+        await Promise.race([
+            new Promise((resolve) => {
+                redis.once('connect', resolve);
+            }),
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Redis connection timeout')), 5000)
+            )
+        ]);
 
+        return redis;
     } catch (error) {
         console.warn('⚠️ Redis initialization failed:', error.message);
         redis = null;
+        isConnected = false;
+        throw error; // Let caller handle
     }
-
-    return redis;
 };
 
 /**

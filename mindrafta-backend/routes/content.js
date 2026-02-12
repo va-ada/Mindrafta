@@ -12,6 +12,7 @@ const AudioTranscriptionService = require('../services/AudioTranscriptionService
 // Models
 const Note = require('../models/Note');
 const History = require('../models/History');
+const User = require('../models/User');
 
 // Cache
 const { invalidateCache } = require('../config/redis');
@@ -75,6 +76,15 @@ const upload = multer({
   }
 });
 
+/**
+ * Escape regex special characters to prevent ReDoS
+ * @param {string} str - String to escape
+ * @returns {string} Escaped string safe for regex
+ */
+const escapeRegex = (str) => {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
+
 // Helper function to determine file type
 const getFileType = (mimetype) => {
   if (mimetype.startsWith('image/')) return 'image';
@@ -92,13 +102,32 @@ router.get('/notes', authMiddleware, async (req, res) => {
   try {
     const { page = 1, limit = 20, search, subject } = req.query;
 
+    // Validate pagination parameters
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit) || 20)); // Cap at 100
+
     // Build query
     const query = { userId: req.user.id };
 
     if (search) {
+      // Validate search input
+      if (typeof search !== 'string' || search.length === 0) {
+        return res.status(400).json({
+          success: false,
+          msg: 'Invalid search parameter'
+        });
+      }
+
+      // Limit search length to prevent abuse
+      const maxSearchLength = 100;
+      const sanitizedSearch = search.substring(0, maxSearchLength);
+
+      // Escape regex special characters
+      const escapedSearch = escapeRegex(sanitizedSearch);
+
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { extractedText: { $regex: search, $options: 'i' } }
+        { title: { $regex: escapedSearch, $options: 'i' } },
+        { extractedText: { $regex: escapedSearch, $options: 'i' } }
       ];
     }
 
@@ -107,13 +136,13 @@ router.get('/notes', authMiddleware, async (req, res) => {
     }
 
     // Pagination
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const skip = (pageNum - 1) * limitNum;
 
     // Execute query
     const notes = await Note.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit));
+      .limit(limitNum);
 
     const total = await Note.countDocuments(query);
 
@@ -130,8 +159,8 @@ router.get('/notes', authMiddleware, async (req, res) => {
       data: notesData,
       count: notesData.length,
       total: total,
-      page: parseInt(page),
-      totalPages: Math.ceil(total / parseInt(limit))
+      page: pageNum,
+      totalPages: Math.ceil(total / limitNum)
     });
   } catch (err) {
     console.error('Error fetching notes:', err);
@@ -207,8 +236,8 @@ router.post('/upload', [authMiddleware, upload.single('file')], async (req, res)
       content: extractedText,
       processingStatus: processingStatus,
       aiProcessed: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
 
     // Upload to Cloudinary if configured
@@ -226,7 +255,16 @@ router.post('/upload', [authMiddleware, upload.single('file')], async (req, res)
 
         // Delete local file after successful cloud upload (except audio - needed for transcription)
         if (!req.file.mimetype.startsWith('audio/') && !req.file.mimetype.startsWith('video/')) {
-          fs.unlink(absolutePath, () => { });
+          try {
+            await fs.promises.unlink(absolutePath);
+            console.log(`🗑️ Local file deleted: ${req.file.filename}`);
+          } catch (unlinkError) {
+            console.warn('Failed to delete local file:', {
+              file: absolutePath,
+              error: unlinkError.message
+            });
+            // Non-fatal - file uploaded to cloud successfully
+          }
         }
       }
     }
@@ -257,13 +295,20 @@ router.post('/upload', [authMiddleware, upload.single('file')], async (req, res)
       data: noteObj
     });
 
-    // Invalidate dashboard cache
-    await invalidateCache(`user:${req.user.id}:dashboard`);
+    // Invalidate dashboard cache (non-blocking, don't await)
+    invalidateCache(`user:${req.user.id}:dashboard`).catch(err => {
+      console.warn('Cache invalidation failed (non-critical):', err.message);
+    });
 
   } catch (err) {
     console.error('Error uploading file:', err);
     if (req.file && req.file.path) {
-      fs.unlink(req.file.path, () => { });
+      try {
+        await fs.promises.unlink(req.file.path);
+        console.log('🗑️ Cleaned up failed upload file');
+      } catch (unlinkError) {
+        console.warn('Failed to cleanup file:', unlinkError.message);
+      }
     }
     res.status(500).json({ success: false, msg: 'Server error', error: err.message });
   }
@@ -312,10 +357,13 @@ router.post('/notes/:id/process', authMiddleware, async (req, res) => {
     }
 
     // 2. Generate AI Notes
+    // Fetch the full user for context (req.user only has .id from JWT)
+    const user = await User.findOne({ id: req.user.id });
+
     const userContext = {
-      course: req.user.course || 'General',
-      college: req.user.college || 'Mindrafta University',
-      learningStyle: req.user.learningStyle || 'Visual'
+      course: user?.course || 'General',
+      college: user?.college || 'Mindrafta University',
+      learningStyle: user?.learningStyle || 'Visual'
     };
 
     const aiResult = await SynergisticAICore.processDualPrompts(contentToProcess, userContext);
@@ -372,7 +420,7 @@ router.put('/notes/:id', authMiddleware, async (req, res) => {
     if (content) note.content = content;
     if (subject) note.subject = subject;
     if (description) note.description = description;
-    note.updatedAt = new Date().toISOString();
+    note.updatedAt = new Date();
 
     await note.save();
 
@@ -410,9 +458,13 @@ router.delete('/notes/:id', authMiddleware, async (req, res) => {
       const filePath = path.join(__dirname, '..', note.filePath);
       if (fs.existsSync(filePath)) {
         try {
-          fs.unlinkSync(filePath);
+          await fs.promises.unlink(filePath);
+          console.log(`🗑️ Deleted local file: ${note.filePath}`);
         } catch (e) {
-          console.warn('Failed to delete local file:', e.message);
+          console.warn('Failed to delete local file:', {
+            file: filePath,
+            error: e.message
+          });
         }
       }
     }
@@ -434,8 +486,10 @@ router.delete('/notes/:id', authMiddleware, async (req, res) => {
       msg: 'Note deleted successfully'
     });
 
-    // Invalidate dashboard cache
-    await invalidateCache(`user:${req.user.id}:dashboard`);
+    // Invalidate dashboard cache (non-blocking)
+    invalidateCache(`user:${req.user.id}:dashboard`).catch(err => {
+      console.warn('Cache invalidation failed (non-critical):', err.message);
+    });
   } catch (err) {
     console.error('Error deleting note:', err);
     res.status(500).json({ success: false, msg: 'Server error' });

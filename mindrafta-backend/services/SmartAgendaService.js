@@ -199,7 +199,7 @@ Generate a SHORT, engaging "Daily Byte" micro-learning nugget. This should be:
 
 Return ONLY the content, nothing else. Be direct and educational.`;
 
-            const aiResponse = await SynergisticAICore.processWithDualAI(prompt, {
+            const aiResponse = await SynergisticAICore.processDualPrompts(prompt, {
                 course: noteSubject,
                 responseType: 'concise'
             });

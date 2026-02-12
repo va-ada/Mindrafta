@@ -99,11 +99,19 @@ const generateFlashcards = (content, count = 5, difficulty = 'medium') => {
   return flashcards;
 };
 
+// ============================================
+// FLASHCARD ROUTES
+// IMPORTANT: Specific routes (e.g., /generate, /due, /stats) must come BEFORE
+// parameterized routes (e.g., /:id) to prevent route shadowing
+// Current order is correct: /generate → /due → /stats → /:id/review
+// ============================================
+
 // @route   POST /api/study/flashcards/generate
 router.post('/flashcards/generate', authMiddleware, async (req, res) => {
   try {
     const { noteContent, count = 5, difficulty = 'medium', subject } = req.body;
 
+    // Validate noteContent
     if (!noteContent) {
       return res.status(400).json({
         success: false,
@@ -111,10 +119,39 @@ router.post('/flashcards/generate', authMiddleware, async (req, res) => {
       });
     }
 
+    if (typeof noteContent !== 'string') {
+      return res.status(400).json({
+        success: false,
+        msg: 'Note content must be a string'
+      });
+    }
+
+    const maxContentLength = 50000; // 50KB of text
+    if (noteContent.length > maxContentLength) {
+      return res.status(400).json({
+        success: false,
+        msg: `Note content too large. Maximum ${maxContentLength} characters allowed`
+      });
+    }
+
+    if (noteContent.length < 50) {
+      return res.status(400).json({
+        success: false,
+        msg: 'Note content too short. Minimum 50 characters required'
+      });
+    }
+
+    // Validate count
+    const validCount = Math.max(1, Math.min(20, parseInt(count) || 5));
+
+    // Validate difficulty
+    const validDifficulties = ['easy', 'medium', 'hard'];
+    const validDifficulty = validDifficulties.includes(difficulty) ? difficulty : 'medium';
+
     // Simulate AI processing delay
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const flashcardsData = generateFlashcards(noteContent, count, difficulty);
+    const flashcardsData = generateFlashcards(noteContent, validCount, validDifficulty);
 
     // Add to database
     // We can use insertMany for efficiency
@@ -332,11 +369,11 @@ router.post('/flashcards/:id/review', authMiddleware, async (req, res) => {
 
     // Update in database
     flashcard.interval = updatedCardData.interval;
-    flashcard.repetition = updatedCardData.repetition;
+    flashcard.repetitions = updatedCardData.repetitions;
     flashcard.easeFactor = updatedCardData.easeFactor;
     flashcard.nextReviewDate = updatedCardData.nextReviewDate;
     flashcard.reviewCount = updatedCardData.reviewCount;
-    flashcard.lastReviewed = updatedCardData.lastReviewed;
+    flashcard.lastReviewDate = updatedCardData.lastReviewDate;
 
     // We should probably also track history/stats? (Assuming SpacedRepetitionService does pure calculation)
 
@@ -355,9 +392,13 @@ router.post('/flashcards/:id/review', authMiddleware, async (req, res) => {
       }
     });
 
-    // Invalidate flashcard stats and dashboard cache
-    await invalidateCache(`user:${req.user.id}:flashcard-stats`);
-    await invalidateCache(`user:${req.user.id}:dashboard`);
+    // Invalidate flashcard stats and dashboard cache (non-blocking)
+    Promise.all([
+      invalidateCache(`user:${req.user.id}:flashcard-stats`),
+      invalidateCache(`user:${req.user.id}:dashboard`)
+    ]).catch(err => {
+      console.warn('Cache invalidation failed (non-critical):', err.message);
+    });
   } catch (err) {
     console.error('Error reviewing flashcard:', err);
     res.status(500).json({

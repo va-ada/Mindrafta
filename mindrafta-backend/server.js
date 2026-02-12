@@ -8,13 +8,9 @@ require('dotenv').config();
 
 const app = express();
 
-// Connect to MongoDB
+// Import connection functions (will be called in startServer)
 const connectDB = require('./config/db');
-connectDB();
-
-// Connect to Redis (optional cache layer)
 const { connectRedis, getCacheStats, isCacheEnabled } = require('./config/redis');
-connectRedis();
 
 // Create necessary directories
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -39,7 +35,10 @@ app.use(cors({
         'https://mindrafta-frontend.onrender.com',
         'https://mindrafta-frontend.vercel.app',
         'https://mindrafta-frontend.netlify.app',
-        ...(process.env.FRONTEND_URLS?.split(',') || [])
+        ...(process.env.FRONTEND_URLS
+          ? process.env.FRONTEND_URLS.split(',').map(url => url.trim()).filter(Boolean)
+          : []
+        )
       ]
       : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'];
 
@@ -199,19 +198,9 @@ app.use((err, req, res, next) => {
 // Database backup scheduler (runs daily at 2 AM)
 if (process.env.NODE_ENV === 'production') {
   cron.schedule('0 2 * * *', () => {
-    const backupPath = path.join(backupsDir, `db-backup-${Date.now()}.json`);
-    fs.copyFileSync(dbPath, backupPath);
-    console.log(`Database backed up to: ${backupPath}`);
-
-    // Keep only last 7 backups
-    const backupFiles = fs.readdirSync(backupsDir)
-      .filter(file => file.startsWith('db-backup-'))
-      .sort()
-      .reverse();
-
-    backupFiles.slice(7).forEach(file => {
-      fs.unlinkSync(path.join(backupsDir, file));
-    });
+    // MongoDB is used — file-based backup is not applicable.
+    // Use mongodump or a managed backup service (e.g., MongoDB Atlas automated backups).
+    console.log(`[Cron] Backup check at ${new Date().toISOString()} — MongoDB backups should be configured via your hosting provider.`);
   });
 }
 
@@ -224,24 +213,49 @@ const gracefulShutdown = (signal) => {
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-// Server startup
-const PORT = process.env.PORT || 5001;
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log('\n🚀 Mindrafta AI Learning Co-Pilot Backend Started');
-  console.log('='.repeat(50));
-  console.log(`🌐 Server URL: ${process.env.NODE_ENV === 'production' ? 'https://mindrafta-backend.onrender.com' : `http://localhost:${PORT}`}`);
-  console.log(`📊 API Health: ${process.env.NODE_ENV === 'production' ? 'https://mindrafta-backend.onrender.com' : `http://localhost:${PORT}`}/api`);
+// Server startup function
+const startServer = async () => {
+  // Connect to MongoDB (CRITICAL - fail if this fails)
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error('❌ FATAL: MongoDB connection failed:', error.message);
+    process.exit(1);
+  }
 
-  console.log(`📂 Uploads: ${uploadsDir}`);
-  console.log(`🔐 JWT Secret: ${process.env.JWT_SECRET ? '✅ Configured' : '❌ Missing'}`);
-  console.log(`🤖 Gemini API: ${process.env.YOUR_GEMINI_API_KEY ? '✅ Ready' : '❌ Missing'}`);
-  console.log(`🤖 OpenAI API: ${process.env.YOUR_OPENAI_API_KEY ? '✅ Ready' : '❌ Missing'}`);
-  console.log(`👥 Signups: ${process.env.ALLOW_SIGN_UPS === 'true' ? '✅ Enabled' : '🔒 Disabled'}`);
-  console.log(`📡 Frontend Allowed: ${process.env.FRONTEND_URLS || 'CORS defaults'}`);
-  console.log(`📁 Database: MongoDB`);
-  console.log(`🔴 Redis Cache: ${process.env.REDIS_CACHE_ENABLED === 'true' ? '✅ Enabled' : '🔒 Disabled'}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log('='.repeat(50));
+  // Connect to Redis (OPTIONAL - degrade gracefully)
+  try {
+    await connectRedis();
+  } catch (error) {
+    console.warn('⚠️ Redis connection failed - caching disabled:', error.message);
+    // Continue without Redis - app can function without cache
+  }
+
+  // Start server after successful connections
+  const PORT = process.env.PORT || 5001;
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log('\n🚀 Mindrafta AI Learning Co-Pilot Backend Started');
+    console.log('='.repeat(50));
+    console.log(`🌐 Server URL: ${process.env.NODE_ENV === 'production' ? 'https://mindrafta-backend.onrender.com' : `http://localhost:${PORT}`}`);
+    console.log(`📊 API Health: ${process.env.NODE_ENV === 'production' ? 'https://mindrafta-backend.onrender.com' : `http://localhost:${PORT}`}/api`);
+
+    console.log(`📂 Uploads: ${uploadsDir}`);
+    console.log(`🔐 JWT Secret: ${process.env.JWT_SECRET ? '✅ Configured' : '❌ Missing'}`);
+    console.log(`🤖 Gemini API: ${process.env.YOUR_GEMINI_API_KEY ? '✅ Ready' : '❌ Missing'}`);
+    console.log(`🤖 OpenAI API: ${process.env.YOUR_OPENAI_API_KEY ? '✅ Ready' : '❌ Missing'}`);
+    console.log(`👥 Signups: ${process.env.ALLOW_SIGN_UPS === 'true' ? '✅ Enabled' : '🔒 Disabled'}`);
+    console.log(`📡 Frontend Allowed: ${process.env.FRONTEND_URLS || 'CORS defaults'}`);
+    console.log(`📁 Database: MongoDB`);
+    console.log(`🔴 Redis Cache: ${isCacheEnabled() ? '✅ Enabled' : '🔒 Disabled'}`);
+    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log('='.repeat(50));
+  });
+};
+
+// Start the server
+startServer().catch(err => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });
 
 module.exports = app;

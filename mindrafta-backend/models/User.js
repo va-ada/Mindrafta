@@ -34,6 +34,10 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: 'visual'
     },
+    timezone: {
+        type: String,
+        default: 'UTC'
+    },
     lastLogin: {
         type: Date,
         default: Date.now

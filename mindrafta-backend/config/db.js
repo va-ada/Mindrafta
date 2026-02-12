@@ -3,15 +3,15 @@ const mongoose = require('mongoose');
 const connectDB = async () => {
     try {
         const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/mindrafta', {
-            // These options are no longer needed in Mongoose 6+, but keeping for compatibility if using older versions
-            // useNewUrlParser: true,
-            // useUnifiedTopology: true,
+            serverSelectionTimeoutMS: 5000, // Fail fast in production
+            socketTimeoutMS: 45000,
         });
 
-        console.log(`MongoDB Connected: ${conn.connection.host}`);
+        console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+        return conn;
     } catch (error) {
-        console.error(`Error: ${error.message}`);
-        process.exit(1);
+        console.error(`❌ MongoDB Connection Error: ${error.message}`);
+        throw error; // Let caller decide what to do
     }
 };
 
