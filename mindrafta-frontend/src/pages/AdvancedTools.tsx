@@ -1,44 +1,84 @@
-/*
--- NEW FILE --
--- This page was created to house the advanced enhancement features we discussed.
--- It provides a clear location to build out features like concept mapping,
--- study planners, and more. Currently, they are placeholders.
-*/
 import React from 'react';
-import Card from '../components/common/Card';
-import Button from '../components/common/Button';
-import './AdvancedTools.css';
+import { Link } from 'react-router-dom';
+import AIStatusBadge from '../components/common/AIStatusBadge';
+
+interface ToolCard {
+  title: string;
+  emoji: string;
+  description: string;
+  to: string;
+  cta: string;
+  accent: string;
+}
+
+const TOOLS: ToolCard[] = [
+  {
+    title: 'Visual Concept Mapping',
+    emoji: '🗺️',
+    description:
+      'Turn any note into an interactive concept map. Spot relationships you missed in linear text and use the graph as a revision aid before exams.',
+    to: '/concept-maps',
+    cta: 'Open concept maps',
+    accent: 'from-indigo-500 to-purple-600',
+  },
+  {
+    title: 'Smart Study Planner',
+    emoji: '📅',
+    description:
+      'A daily plan that adapts to your streak, your due flashcards, and your subjects. Mark items done, keep your XP rising, and avoid cramming the night before.',
+    to: '/smart-planner',
+    cta: 'See today\'s plan',
+    accent: 'from-emerald-500 to-teal-600',
+  },
+  {
+    title: 'Explain It Differently',
+    emoji: '💡',
+    description:
+      'Paste any concept and get three explanations side by side: ELI5 for intuition, college-level for clarity, and expert-level for depth. Save the best as a note.',
+    to: '/explain',
+    cta: 'Try an explanation',
+    accent: 'from-amber-500 to-orange-600',
+  },
+];
 
 const AdvancedTools: React.FC = () => {
   return (
-    <div className="advanced-tools-container">
-      <div className="tools-header">
-        <h1>Advanced AI Tools</h1>
-        <p>Go beyond notes with these powerful learning assistants.</p>
+    <div className="max-w-6xl mx-auto p-6">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-100">Advanced tools</h1>
+          <p className="text-slate-600 dark:text-slate-400">Go beyond notes — visualise, plan, and re-explain.</p>
+        </div>
+        <AIStatusBadge />
       </div>
 
-      <div className="tools-grid">
-        <Card title="Visual Concept Mapping">
-          <div className="tool-card-content">
-            <p>Automatically generate a mind map from any of your notes to visualize connections between key concepts.</p>
-            <Button disabled>Generate Map (Coming Soon)</Button>
-          </div>
-        </Card>
-
-        <Card title="Proactive Study Planner">
-            <div className="tool-card-content">
-                <p>Input your exam dates and let AI create a customized study schedule based on your notes and materials.</p>
-                <Button disabled>Create Plan (Coming Soon)</Button>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {TOOLS.map((t) => (
+          <Link
+            key={t.title}
+            to={t.to}
+            className="group bg-white dark:bg-slate-800 rounded-2xl p-6 shadow hover:shadow-xl transition-shadow flex flex-col"
+          >
+            <div className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${t.accent} flex items-center justify-center text-3xl mb-4`}>
+              {t.emoji}
             </div>
-        </Card>
-
-        <Card title="Explain It Differently">
-            <div className="tool-card-content">
-                <p>Stuck on a tough topic? Select text in your notes and ask the AI to explain it like you're 10 or provide a real-world analogy.</p>
-                <Button disabled>Feature In Development</Button>
-            </div>
-        </Card>
+            <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-2">
+              {t.title}
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mb-6 flex-1">
+              {t.description}
+            </p>
+            <span className="text-indigo-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 font-medium">
+              {t.cta} <span aria-hidden="true">→</span>
+            </span>
+          </Link>
+        ))}
       </div>
+
+      <p className="text-xs text-slate-500 mt-8 italic">
+        Tip: every AI feature degrades to a local model or honest extractive heuristics if cloud
+        keys are not configured. Click the badge above to see which tier is currently active.
+      </p>
     </div>
   );
 };

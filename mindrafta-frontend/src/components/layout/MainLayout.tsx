@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import AIStatusBadge from '../common/AIStatusBadge';
 
 interface MainLayoutProps {
   theme: 'light' | 'dark';
@@ -42,6 +43,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ theme, toggleTheme }) => {
             </div>
 
             <div className="flex items-center gap-4">
+              <AIStatusBadge />
               {/* Theme Toggle */}
               <button
                 onClick={toggleTheme}

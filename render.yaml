@@ -1,42 +1,59 @@
 services:
-  # Backend Service
+  # Backend API (Node + Express)
   - type: web
     name: mindrafta-backend
     runtime: node
-    repo: https://github.com/botongisang/mindrafta-study-copilot
-    buildCommand: cd mindrafta-backend && npm install
-    startCommand: cd mindrafta-backend && npm start
+    repo: https://github.com/va-ada/Mindrafta
+    branch: main
+    rootDir: mindrafta-backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api
     envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: NODE_ENV
-        value: production
       - key: REDIS_CACHE_ENABLED
         value: "false"
-      - key: PORT
-        value: "10000"
+      - key: ALLOW_SIGN_UPS
+        value: "true"
+      - key: DEFAULT_TIMEZONE
+        value: UTC
+      # Optional AI keys — leave unset to use the local/heuristic AI tier
+      - key: YOUR_GEMINI_API_KEY
+        sync: false
+      - key: YOUR_OPENAI_API_KEY
+        sync: false
+      # Optional Cloudinary — leave unset to fall back to local disk storage
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
 
-  # Frontend Service
+  # Frontend (Static SPA)
   - type: static
     name: mindrafta-frontend
     runtime: static
-    repo: https://github.com/botongisang/mindrafta-study-copilot
-    buildCommand: cd mindrafta-frontend && npm install && npm run build
-    publishDir: mindrafta-frontend/build
+    repo: https://github.com/va-ada/Mindrafta
+    branch: main
+    rootDir: mindrafta-frontend
+    buildCommand: npm install && npm run build
+    publishDir: build
     envVars:
       - key: REACT_APP_API_URL
         fromService:
           type: web
           name: mindrafta-backend
-          property: url
+          property: hostport
           envVarKey: api
-        value: "${mindrafta-backend.url}/api"  # Fallback/Constructed value logic varies, Blueprint supports interpolation but simpler is safe
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
-
-# NOTE: For REACT_APP_API_URL, Blueprints usually execute build *after* env injection.
-# We map the backend service URL to the frontend environment.

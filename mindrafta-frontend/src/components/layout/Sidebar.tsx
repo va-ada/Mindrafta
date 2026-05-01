@@ -35,10 +35,25 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, toggleSidebar }) => {
       ]
     },
     {
+      category: 'Advanced',
+      items: [
+        { path: '/smart-planner', label: 'Smart Planner', icon: '📅', description: 'Today\'s study plan' },
+        { path: '/explain', label: 'Explain Differently', icon: '💡', description: '3-level explanations' },
+        { path: '/advanced-tools', label: 'All Tools', icon: '🧰', description: 'Extra study features' },
+      ]
+    },
+    {
       category: 'Social',
       items: [
         { path: '/classroom', label: 'Classroom', icon: '👥', description: 'Collaborate' },
         { path: '/friends', label: 'Friends', icon: '👫', description: 'Connect' },
+      ]
+    },
+    {
+      category: 'You',
+      items: [
+        { path: '/profile', label: 'Profile', icon: '👤', description: 'Edit your details' },
+        { path: '/history', label: 'Activity', icon: '📜', description: 'See past sessions' },
       ]
     }
   ];

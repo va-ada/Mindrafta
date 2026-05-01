@@ -48,8 +48,11 @@ Thumbs.db
 # Claude Code settings
 .claude/settings.local.json
 
-# Deployment
-render.yaml
+# Backend caches & user data
+mindrafta-backend/.cache/
+mindrafta-backend/uploads/
+mindrafta-backend/backups/
+mindrafta-backend/db.json
 
 # Misc
 .cache/
@@ -58,3 +61,4 @@ render.yaml
 *.pid
 *.seed
 *.pid.lock
+*.tsbuildinfo

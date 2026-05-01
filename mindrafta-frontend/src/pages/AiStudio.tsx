@@ -310,7 +310,7 @@ const AiStudio: React.FC = () => {
                           return (
                             <ul key={index} className="content-list">
                               {bullets.map((bullet, i) => (
-                                <li key={i}>{formatText(bullet.replace(/^[\*\-]\s+/, ''))}</li>
+                                <li key={i}>{formatText(bullet.replace(/^[*-]\s+/, ''))}</li>
                               ))}
                             </ul>
                           );

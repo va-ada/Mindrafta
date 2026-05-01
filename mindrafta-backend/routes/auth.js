@@ -156,6 +156,33 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// PUT /api/auth/password
+// Body: { currentPassword, newPassword }
+router.put('/password', authMiddleware, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ success: false, msg: 'Both currentPassword and newPassword are required.' });
+  }
+  if (!validatePassword(newPassword)) {
+    return res.status(400).json({ success: false, msg: 'New password must be at least 6 characters.' });
+  }
+  try {
+    const user = await User.findOne({ id: req.user.id });
+    if (!user) return res.status(404).json({ success: false, msg: 'User not found' });
+
+    const ok = await bcrypt.compare(currentPassword, user.password);
+    if (!ok) return res.status(400).json({ success: false, msg: 'Current password is incorrect.' });
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    await user.save();
+    res.json({ success: true, msg: 'Password updated.' });
+  } catch (err) {
+    console.error('Password change error:', err.message);
+    res.status(500).json({ success: false, msg: 'Server error' });
+  }
+});
+
 // GET /api/auth/user
 router.get('/user', authMiddleware, async (req, res) => {
   try {

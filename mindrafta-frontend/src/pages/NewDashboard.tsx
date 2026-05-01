@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetchDashboardData, apiGetStreakData } from '../api/api';
 import { QuickAccessGrid } from '../components/ui/QuickAccessGrid';
 import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
 interface DashboardData {

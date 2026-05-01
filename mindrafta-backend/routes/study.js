@@ -4,100 +4,13 @@ const { v4: uuidv4 } = require('uuid');
 const authMiddleware = require('../middleware/authMiddleware');
 const { cacheMiddleware, cacheKeys, cacheTTL } = require('../middleware/cacheMiddleware');
 const { invalidateCache } = require('../config/redis');
-const AIQuizGenerator = require('../services/AIQuizGenerator'); // Ensure this service is stateless
-const SpacedRepetitionService = require('../services/SpacedRepetitionService'); // Ensure stateless
+const AIQuizGenerator = require('../services/AIQuizGenerator');
+const SpacedRepetitionService = require('../services/SpacedRepetitionService');
 
 // Models
 const Flashcard = require('../models/Flashcard');
 const Quiz = require('../models/Quiz');
-
-// AI Flashcard Generator - Creates intelligent flashcards from content
-// Kept as helper function for now, could be moved to service
-const generateFlashcards = (content, count = 5, difficulty = 'medium') => {
-  // Extract key sentences and concepts
-  const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 10);
-  const words = content.split(/\s+/);
-
-  // Extract potential key terms (capitalized words, longer words)
-  const keyTerms = words.filter(w =>
-    (w.length > 6 && /^[A-Z]/.test(w)) ||
-    /^[A-Z][a-zA-Z]+$/.test(w)
-  ).slice(0, 10);
-
-  const flashcards = [];
-  const usedSentences = new Set();
-
-  // Generate flashcards based on content
-  for (let i = 0; i < Math.min(count, sentences.length); i++) {
-    const sentence = sentences[i]?.trim();
-    if (!sentence || usedSentences.has(sentence)) continue;
-    usedSentences.add(sentence);
-
-    // Create different question types based on content
-    let front, back, cardDifficulty;
-
-    if (i === 0) {
-      // First card: Main concept
-      front = "What is the main concept discussed in this material?";
-      back = sentence.length > 200 ? sentence.substring(0, 200) + '...' : sentence;
-      cardDifficulty = 'medium';
-    } else if (keyTerms[i]) {
-      // Definition-style flashcard
-      front = `Define: ${keyTerms[i]}`;
-      back = sentences.find(s => s.toLowerCase().includes(keyTerms[i].toLowerCase())) || sentence;
-      cardDifficulty = 'easy';
-    } else if (i % 3 === 0) {
-      // "Why" question
-      front = `Why is "${sentence.split(' ').slice(0, 5).join(' ')}..." important?`;
-      back = sentence;
-      cardDifficulty = 'hard';
-    } else {
-      // Fill in the blank style
-      const words = sentence.split(' ');
-      if (words.length > 3) {
-        const blankIndex = Math.floor(words.length / 2);
-        const blankedWord = words[blankIndex];
-        words[blankIndex] = '_____';
-        front = `Complete: "${words.join(' ')}"`;
-        back = `Answer: ${blankedWord}\n\nFull sentence: ${sentence}`;
-        cardDifficulty = 'medium';
-      } else {
-        front = `What do you know about: ${sentence.split(' ').slice(0, 4).join(' ')}...?`;
-        back = sentence;
-        cardDifficulty = difficulty;
-      }
-    }
-
-    flashcards.push({
-      id: uuidv4(),
-      front: front.substring(0, 300),
-      back: back.substring(0, 500),
-      difficulty: cardDifficulty,
-      subject: 'AI Generated',
-      category: 'Study Material',
-      reviewCount: 0,
-      correctCount: 0,
-      nextReviewDate: new Date().toISOString()
-    });
-  }
-
-  // Ensure we have at least some flashcards
-  if (flashcards.length === 0) {
-    flashcards.push({
-      id: uuidv4(),
-      front: 'What is the main topic of this study material?',
-      back: content.substring(0, 300) + (content.length > 300 ? '...' : ''),
-      difficulty: 'medium',
-      subject: 'AI Generated',
-      category: 'Study Material',
-      reviewCount: 0,
-      correctCount: 0,
-      nextReviewDate: new Date().toISOString()
-    });
-  }
-
-  return flashcards;
-};
+const Note = require('../models/Note');
 
 // ============================================
 // FLASHCARD ROUTES
@@ -148,17 +61,17 @@ router.post('/flashcards/generate', authMiddleware, async (req, res) => {
     const validDifficulties = ['easy', 'medium', 'hard'];
     const validDifficulty = validDifficulties.includes(difficulty) ? difficulty : 'medium';
 
-    // Simulate AI processing delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    const flashcardsData = generateFlashcards(noteContent, validCount, validDifficulty);
+    const flashcardsData = await AIQuizGenerator.generateFlashcards(
+      noteContent,
+      validCount,
+      { difficulty: validDifficulty, subject: subject || 'General' }
+    );
 
     // Add to database
-    // We can use insertMany for efficiency
     const flashcardsToSave = flashcardsData.map(card => ({
       ...card,
       userId: req.user.id,
-      createdAt: new Date() // Mongoose uses Date object usually
+      createdAt: new Date()
     }));
 
     await Flashcard.insertMany(flashcardsToSave);
@@ -279,6 +192,41 @@ router.get('/quizzes', authMiddleware, async (req, res) => {
     });
   }
 });
+
+// @route   GET /api/study/concept-maps
+// @desc    List every concept map this user has saved (one per note that
+//          had its `aiData.conceptMap` populated by /api/ai/concept-map)
+router.get('/concept-maps', authMiddleware, async (req, res) => {
+  try {
+    const notes = await Note.find({
+      userId: req.user.id,
+      'aiData.conceptMap': { $exists: true, $ne: null }
+    })
+      .select('id title subject aiData createdAt updatedAt -_id')
+      .sort({ updatedAt: -1 })
+      .lean();
+
+    const maps = notes.map(n => ({
+      noteId: n.id,
+      title: n.title,
+      subject: n.subject,
+      createdAt: n.createdAt,
+      updatedAt: n.updatedAt,
+      graph: n.aiData?.conceptMap || null,
+      nodeCount: countNodes(n.aiData?.conceptMap?.root)
+    }));
+
+    res.json({ success: true, data: maps, count: maps.length });
+  } catch (err) {
+    console.error('Concept-maps fetch error:', err);
+    res.status(500).json({ success: false, msg: 'Failed to fetch concept maps' });
+  }
+});
+
+function countNodes(root) {
+  if (!root) return 0;
+  return 1 + (root.children || []).reduce((acc, c) => acc + countNodes(c), 0);
+}
 
 // ============================================
 // SPACED REPETITION ENDPOINTS

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { User, Note, Quiz, Flashcard, Friend, Classroom, ConceptMap, StudySession, HistoryItem, APIResponse } from '../types/common';
+import { User, Note, Quiz, Flashcard, Friend, Classroom, ConceptMap, HistoryItem, APIResponse } from '../types/common';
 import toast from 'react-hot-toast';
 
 // Updated API URL to use Render deployment
@@ -223,14 +223,55 @@ export const apiGetQuizzes = (params?: { subject?: string; difficulty?: string; 
 // Alias functions for backward compatibility
 export const apiFetchFlashcards = apiGetFlashcards;
 export const apiFetchQuizzes = apiGetQuizzes;
+
+export interface ConceptMapListItem {
+  noteId: string;
+  title: string;
+  subject: string;
+  graph: { root: ConceptMap; meta?: { tier?: string } } | null;
+  nodeCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const apiFetchConceptMaps = () => {
-  // Mock concept maps for now
-  return Promise.resolve({
-    data: {
-      success: true,
-      data: []
-    }
-  });
+  return api.get<APIResponse<ConceptMapListItem[]>>('/study/concept-maps');
+};
+
+export const apiSaveConceptMap = (noteId: string, noteText: string) => {
+  return api.post<APIResponse<{ root: ConceptMap; meta?: { tier?: string } }>>('/ai/concept-map', { noteId, noteText });
+};
+
+export const apiGetAIStatus = () => {
+  return api.get<APIResponse<{
+    tier: 'cloud' | 'local' | 'heuristic' | 'unknown';
+    cloud: { ok: boolean; error: string | null; providers: { gemini: boolean; openai: boolean } };
+    local: { ok: boolean; error: string | null; modelsCached?: string[] };
+    heuristic: { ok: boolean };
+    checkedAt: string;
+  }>>('/ai/status');
+};
+
+export const apiExplain = (concept: string, levels?: Array<'eli5' | 'intermediate' | 'expert'>) => {
+  return api.post<APIResponse<{
+    eli5?: string; intermediate?: string; expert?: string;
+    meta?: { tier?: string };
+  }>>('/ai/explain', { concept, levels });
+};
+
+export const apiGetStudyPlan = () => {
+  return api.get<APIResponse<{
+    focus: string;
+    suggestions: Array<{ icon?: string; action: string; priority?: string; link?: string }>;
+    dailyByte: { title: string; content: string; source?: string } | null;
+    streak: number;
+    dueFlashcards: number;
+    upcoming: Array<{ id: string; front: string; subject: string; difficulty: string }>;
+  }>>('/users/study-plan');
+};
+
+export const apiChangePassword = (currentPassword: string, newPassword: string) => {
+  return api.put<APIResponse<{ ok: true }>>('/auth/password', { currentPassword, newPassword });
 };
 
 // User API calls
@@ -242,7 +283,9 @@ export const apiGetProfile = () => {
   return api.get<APIResponse<User>>('/users/profile');
 };
 
-export const apiUpdateProfile = (data: { name: string; course?: string }) => {
+export const apiUpdateProfile = (data: {
+  name?: string; course?: string; college?: string; university?: string; learningStyle?: string;
+}) => {
   return api.put<APIResponse<User>>('/users/profile', data);
 };
 

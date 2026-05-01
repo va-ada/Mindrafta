@@ -169,20 +169,24 @@ router.get('/profile', authMiddleware, cacheMiddleware(cacheKeys.userProfile, ca
 // @route   PUT /api/users/profile
 router.put('/profile', authMiddleware, async (req, res) => {
   try {
-    const { name, course } = req.body;
+    const { name, course, college, university, learningStyle } = req.body;
 
     const user = await User.findOne({ id: req.user.id });
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        msg: 'User not found'
-      });
+      return res.status(404).json({ success: false, msg: 'User not found' });
     }
 
-    if (name) user.name = name;
-    if (course) user.course = course;
-    // user.updatedAt = new Date().toISOString(); // Schema doesn't have updatedAt but we could add it
+    if (typeof name === 'string' && name.trim()) user.name = name.trim();
+    if (typeof course === 'string') user.course = course.trim();
+    if (typeof college === 'string') user.college = college.trim();
+    if (typeof university === 'string') user.university = university.trim();
+    if (typeof learningStyle === 'string') {
+      const allowed = ['visual', 'auditory', 'kinesthetic', 'reading', 'balanced', 'mixed'];
+      if (allowed.includes(learningStyle.toLowerCase())) {
+        user.learningStyle = learningStyle.toLowerCase();
+      }
+    }
 
     await user.save();
 
@@ -202,10 +206,48 @@ router.put('/profile', authMiddleware, async (req, res) => {
     await invalidateCache(`user:${req.user.id}:dashboard`);
   } catch (err) {
     console.error('Profile update error:', err);
-    res.status(500).json({
-      success: false,
-      msg: 'Failed to update profile'
+    res.status(500).json({ success: false, msg: 'Failed to update profile' });
+  }
+});
+
+// @route   GET /api/users/study-plan
+// @desc    Today's study agenda — focus, suggestions, due items, daily byte
+router.get('/study-plan', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findOne({ id: req.user.id });
+    if (!user) return res.status(404).json({ success: false, msg: 'User not found' });
+
+    const userContext = {
+      course: user.course || 'General',
+      college: user.college || 'Unknown',
+      learningStyle: user.learningStyle || 'balanced'
+    };
+
+    const agenda = await SmartAgendaService.generateDailyAgenda(req.user.id, userContext);
+    const due = await Flashcard.find({
+      userId: req.user.id,
+      nextReviewDate: { $lte: new Date() }
+    }).limit(10).lean();
+
+    res.json({
+      success: true,
+      data: {
+        focus: agenda.data?.focus || 'Review what you learned yesterday',
+        suggestions: agenda.data?.suggestions || [],
+        dailyByte: agenda.data?.dailyByte || null,
+        streak: agenda.data?.streak || 0,
+        dueFlashcards: due.length,
+        upcoming: due.slice(0, 5).map(f => ({
+          id: f.id,
+          front: f.front,
+          subject: f.subject,
+          difficulty: f.difficulty
+        }))
+      }
     });
+  } catch (err) {
+    console.error('Study plan error:', err);
+    res.status(500).json({ success: false, msg: 'Failed to generate study plan' });
   }
 });
 

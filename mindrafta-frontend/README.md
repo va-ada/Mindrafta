@@ -1,65 +1,35 @@
-# Getting Started with Create React App
+# Mindrafta frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React 18 + TypeScript + Tailwind, bootstrapped with Create React App. The repo's [root README](../README.md) has the full setup and architecture; this file documents only the per-subproject dev workflow.
 
-## Available Scripts
+## Scripts
 
-In the project directory, you can run:
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm start` | Run dev server on `:3000` (proxies `/api` to backend by default) |
+| `npm run build` | Build a production bundle to `build/` |
+| `npm test` | CRA test runner (only the default smoke test today; PRs that add real coverage are welcome) |
+| `npx tsc --noEmit` | Type-check without emitting JavaScript |
 
-### `npm start`
+## Layout
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```
+src/
+├── routes/index.tsx      App router
+├── pages/                One file per route (Home, Login, Dashboard, …)
+├── components/
+│   ├── common/           Buttons, Modal, LoadingSpinner, AIStatusBadge
+│   ├── layout/           MainLayout, Sidebar
+│   ├── study/            InteractiveConceptMap, DualView, ProcessingStatus
+│   └── ui/               Tailwind-styled primitives (Button, Card, Input)
+├── context/
+│   ├── AuthContext.tsx   user + token, used everywhere
+│   └── AIStatusContext.tsx Active AI tier, refreshed every 5 min
+├── api/api.ts            Axios client + every request the SPA can issue
+└── types/common.ts       Shared types
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Environment
 
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-
-
-# Mindrafta Frontend
-
-This is the React-based frontend for the Mindrafta application.
-
-## Getting Started
-
-1.  Navigate to the `mindrafta-frontend` directory.
-2.  Install the dependencies:
-    ```bash
-    npm install
-    ```
-3.  Start the development server:
-    ```bash
-    npm start
-    ```
-This runs the app in development mode. Open [http://localhost:3000](http://localhost:3000) to view it in your browser. The page will reload when you make changes.
+`.env` only needs `REACT_APP_API_URL`. The default `http://localhost:5001/api` matches the backend's dev port.
