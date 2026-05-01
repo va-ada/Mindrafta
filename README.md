@@ -289,8 +289,6 @@ mindrafta/
 │   │   │   └── AIStatusContext.tsx
 │   │   └── api/api.ts
 │   └── public/
-├── docs/
-│   └── legacy-file-structure.md  Historical snapshot
 ├── render.yaml                   Render Blueprint deploy config
 ├── LICENSE                       MIT
 ├── CONTRIBUTING.md
